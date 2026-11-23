@@ -97,6 +97,10 @@ details summary{cursor:pointer; color:var(--claret); font-size:13px; margin-top:
 .year:not([open]) > summary::after{content:"▸"}
 .mcard{cursor:pointer; display:block; width:100%; text-align:left; margin-bottom:8px}
 .mcard:hover{border-color:var(--claret)}
+.stack{display:flex; margin-top:10px; padding-left:8px}
+.stack .bt{width:44px; height:60px; border-radius:8px; margin-left:-8px; border:2px solid var(--card); background:var(--bg) center/cover no-repeat; box-shadow:0 1px 3px rgba(0,0,0,.18); flex:none}
+.stack .bt.ph{display:grid; place-items:center; background:var(--sc); color:#fff; font-size:13px; font-weight:700; opacity:.85}
+.stack .bt.more{display:grid; place-items:center; background:var(--line); color:var(--muted); font-size:12px}
 .lst{display:grid; gap:2px}
 .lst .it{display:grid; grid-template-columns:24px 1fr auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px}
 .lst .it:last-child{border-bottom:0}
@@ -439,7 +443,8 @@ function renderHistory(){
           const ws=meetWines(m.id); const st=ws.map(wineStats).filter(s=>s.avg!=null).sort((a,b)=>b.avg-a.avg); const spend=ws.reduce((a,w)=>a+(+w.price||0),0);
           return `<button class="card mcard" data-open="${esc(m.id)}"><div class="wine-head"><div class="grow"><div class="wine-name">${esc(m.title)}</div>
             <div class="meta">${esc(m.date||"날짜 미정")}${m.place?" · "+esc(m.place):""} · ${ws.length}병${spend?" · "+won(spend):""}</div>
-            ${st[0]?`<div class="meta" style="margin-top:4px">🏆 ${esc(st[0].w.name)} (${fmt(st[0].avg)})</div>`:""}</div>
+            ${st[0]?`<div class="meta" style="margin-top:4px">🏆 ${esc(st[0].w.name)} (${fmt(st[0].avg)})</div>`:""}
+            ${ws.length?`<div class="stack" aria-hidden="true">${ws.slice(0,7).map(w=>w.label?`<span class="bt style-${esc(w.style||"기타")}" style="background-image:url('${esc(w.label)}')"></span>`:`<span class="bt ph style-${esc(w.style||"기타")}">${esc((w.style||"").slice(0,1))}</span>`).join("")}${ws.length>7?`<span class="bt more">+${ws.length-7}</span>`:""}</div>`:""}</div>
             ${m.id===S.meetId?'<span class="pill done">선택됨</span>':""}</div></button>`; }).join("")}</details>`; }).join("");
     }
   } else if(S.hView==="top"){
