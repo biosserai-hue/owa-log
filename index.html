@@ -35,7 +35,7 @@ header.top{display:grid; gap:10px; padding:18px 16px 12px; max-width:640px; marg
 .meet-row select{flex:1; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card)}
 .notice{background:var(--claret-soft); border-radius:10px; padding:10px 12px; font-size:14px}
 .notice[hidden]{display:none}
-nav.tabs{position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(4,1fr); z-index:5; padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(5,1fr); z-index:5; padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{padding:12px 4px 14px; text-align:center; text-decoration:none; color:var(--muted); font-size:13px; font-weight:500}
 nav.tabs a.on{color:var(--claret); box-shadow:inset 0 3px 0 var(--claret)}
 section.view{display:none; gap:12px}
@@ -88,7 +88,7 @@ details summary{cursor:pointer; color:var(--claret); font-size:13px; margin-top:
 .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center}
 .stats b{display:block; font-family:var(--display); font-size:18px; font-variant-numeric:tabular-nums}
 .stats span{font-size:12px; color:var(--muted)}
-.seg{display:grid; grid-template-columns:repeat(4,1fr); background:var(--card); border:1px solid var(--line); border-radius:12px; padding:3px}
+.seg{display:grid; grid-template-columns:repeat(3,1fr); background:var(--card); border:1px solid var(--line); border-radius:12px; padding:3px}
 .seg button{border:0; background:transparent; padding:8px 2px; border-radius:9px; font-size:13px; color:var(--muted); cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--claret-soft); color:var(--claret); font-weight:700}
 .year > summary{list-style:none; display:flex; justify-content:space-between; align-items:center; color:var(--ink); font-family:var(--display); font-size:17px; margin:4px 2px 8px; cursor:pointer}
@@ -97,6 +97,15 @@ details summary{cursor:pointer; color:var(--claret); font-size:13px; margin-top:
 .year:not([open]) > summary::after{content:"▸"}
 .mcard{cursor:pointer; display:block; width:100%; text-align:left; margin-bottom:8px}
 .mcard:hover{border-color:var(--claret)}
+.wrow{display:grid; grid-template-columns:72px 1fr; gap:12px; align-items:stretch; width:100%; text-align:left; cursor:pointer; margin-bottom:10px; padding:10px}
+.wrow:hover{border-color:var(--claret)}
+.wrow .lbl{width:72px; height:96px; border-radius:10px; background:var(--bg) center/cover no-repeat; border:1px solid var(--line)}
+.wrow .lbl.ph{display:grid; place-items:center; background:var(--sc); color:#fff; font-family:var(--display); font-size:20px; border:0; opacity:.85}
+.wrow .body{min-width:0; display:flex; flex-direction:column; gap:2px}
+.wrow .nm{font-weight:700; line-height:1.35}
+.wrow .sub{font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wrow .foot{margin-top:auto; display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px}
+.wrow .foot b{font-family:var(--display); font-size:17px; font-variant-numeric:tabular-nums}
 .stack{display:flex; margin-top:10px; padding-left:8px}
 .stack .bt{width:44px; height:60px; border-radius:8px; margin-left:-8px; border:2px solid var(--card); background:var(--bg) center/cover no-repeat; box-shadow:0 1px 3px rgba(0,0,0,.18); flex:none}
 .stack .bt.ph{display:grid; place-items:center; background:var(--sc); color:#fff; font-size:13px; font-weight:700; opacity:.85}
@@ -162,13 +171,26 @@ details summary{cursor:pointer; color:var(--claret); font-size:13px; margin-top:
   </section>
 
   <!-- 모임 기록 -->
+  <section class="view" id="v-wines">
+    <div class="card" style="position:sticky; top:0; z-index:2">
+      <input type="search" id="wq" placeholder="이름·생산자·지역·품종 검색" aria-label="와인 검색">
+      <div class="chips" id="wStyleF" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px; justify-content:space-between">
+        <span class="meta" id="wCount"></span>
+        <select id="wSort" aria-label="정렬" style="padding:6px 10px; border:1px solid var(--line); border-radius:10px; background:var(--card); font-size:13px">
+          <option value="recent">최근 모임 순</option><option value="score">점수 높은 순</option><option value="name">이름 순</option><option value="price">가격 높은 순</option>
+        </select>
+      </div>
+    </div>
+    <div id="wineList"></div>
+  </section>
+
   <section class="view" id="v-history">
     <div class="card"><div class="stats" id="statsBox"></div></div>
     <div class="seg" role="group" aria-label="기록 보기" id="hSeg">
       <button data-h="list" aria-pressed="true">모임</button>
       <button data-h="top" aria-pressed="false">TOP 10</button>
       <button data-h="value" aria-pressed="false">가성비</button>
-      <button data-h="search" aria-pressed="false">검색</button>
     </div>
     <div id="hBox"></div>
     <div class="row">
@@ -183,6 +205,7 @@ details summary{cursor:pointer; color:var(--claret); font-size:13px; margin-top:
   <a href="#rate" data-v="rate">평가</a>
   <a href="#results" data-v="results">결과</a>
   <a href="#members" data-v="members">회원 취향</a>
+  <a href="#wines" data-v="wines">와인</a>
   <a href="#history" data-v="history">모임 기록</a>
 </nav>
 
@@ -198,7 +221,7 @@ const CONFIG = { url:"https://lycqkionkchxwgyfeoei.supabase.co", key:"sb_publish
 const STYLES=["스파클링","화이트","로제","레드","스위트","기타"];
 const CRIT=[["a","향"],["t","맛"],["f","여운"]];
 const RB=["있음","△","없음"];
-const S={meetings:[],wines:[],ratings:[],me:"",meetId:null,hView:"list",q:"",fStyle:"",fYear:"",fMember:""};
+const S={meetings:[],wines:[],ratings:[],me:"",meetId:null,hView:"list",wq:"",wStyle:"",wSort:"recent",q:"",fStyle:"",fYear:"",fMember:""};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n==null||isNaN(n)?"–":n.toFixed(2);
@@ -329,7 +352,7 @@ const yearOf=m=>(m.date||m.createdAt||"").slice(0,4)||"날짜 미정";
 
 /* ===== 라우팅 ===== */
 function route(){
-  const v=(location.hash||"#rate").slice(1); const name=["rate","results","members","history"].includes(v)?v:"rate";
+  const v=(location.hash||"#rate").slice(1); const name=["rate","results","members","wines","history"].includes(v)?v:"rate";
   document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+name));
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===name));
 }
@@ -636,9 +659,34 @@ function renderMeetSel(){
 }
 $("meetSel").addEventListener("change",e=>{ S.meetId=e.target.value; lsSet("owa-meet",S.meetId); renderAll(); });
 
+/* ===== 와인 목록 ===== */
+function renderWines(){
+  $("wStyleF").innerHTML=["",...STYLES].map(s=>`<button class="chip wide" data-ws="${s}" aria-pressed="${S.wStyle===s}">${s||"전체"}</button>`).join("");
+  const q=S.wq.trim().toLowerCase();
+  let list=live().wines.filter(w=>{const m=meetById(w.meetingId); return m&&!m.archived;}).map(w=>({w,m:meetById(w.meetingId),s:wineStats(w)}));
+  if(S.wStyle) list=list.filter(x=>x.w.style===S.wStyle);
+  if(q) list=list.filter(({w})=>{const i=w.info||{}; return [w.name,w.vintage,i.producer,i.region,i.grape].join(" ").toLowerCase().includes(q);});
+  const d=x=>String(x.m.date||x.m.createdAt||"");
+  const sorters={recent:(a,b)=>d(b).localeCompare(d(a))||(a.w.order||0)-(b.w.order||0),score:(a,b)=>(b.s.avg??-1)-(a.s.avg??-1),name:(a,b)=>a.w.name.localeCompare(b.w.name,"ko"),price:(a,b)=>(+b.w.price||0)-(+a.w.price||0)};
+  list.sort(sorters[S.wSort]||sorters.recent);
+  $("wCount").textContent=`${list.length}병`;
+  $("wineList").innerHTML=list.length?list.map(({w,m,s})=>{const i=w.info||{};
+    const sub=[i.region,i.grape].filter(Boolean).join(" · ")||w.style||"";
+    return `<button class="card wrow" data-info="${esc(w.id)}">
+      ${w.label?`<span class="lbl" style="background-image:url('${esc(w.label)}')"></span>`:`<span class="lbl ph style-${esc(w.style||"기타")}">${esc((w.style||"?").slice(0,1))}</span>`}
+      <span class="body"><span class="nm">${esc(w.name)} ${esc(w.vintage||"")}</span>
+        ${i.producer?`<span class="sub">${esc(i.producer)}</span>`:""}
+        <span class="sub">${esc(sub)}</span>
+        <span class="foot"><span class="meta">${esc(m.title)}${w.price?" · "+won(w.price):""}</span><b>${s.avg!=null?fmt(s.avg):""}</b></span></span>
+    </button>`;}).join(""):'<div class="card empty">찾는 와인이 없어요.</div>';
+}
+$("wq").addEventListener("input",e=>{ S.wq=e.target.value; renderWines(); });
+$("wStyleF").addEventListener("click",e=>{ const b=e.target.closest("[data-ws]"); if(!b) return; S.wStyle=b.dataset.ws; renderWines(); });
+$("wSort").addEventListener("change",e=>{ S.wSort=e.target.value; renderWines(); });
+
 function renderAll(){
   $("who").textContent=S.me?S.me+" 님":"이름 정하기";
-  renderMeetSel(); renderRate(); renderResults(); renderMembers(); renderHistory();
+  renderMeetSel(); renderRate(); renderResults(); renderMembers(); renderWines(); renderHistory();
 }
 
 /* ===== 시작 ===== */
