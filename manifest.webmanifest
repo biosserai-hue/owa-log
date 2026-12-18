@@ -3,7 +3,7 @@
   "short_name": "오와 로그",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f2f3f1",
+  "background_color": "#f8f2ea",
   "theme_color": "#8a2341",
   "icons": [
     { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
